@@ -6,7 +6,7 @@ CREATE TABLE IF NOT EXISTS categories (
 CREATE TABLE IF NOT EXISTS products (
     id SERIAL PRIMARY KEY,
     nombre VARCHAR(255) NOT NULL,
-    descripcion TEXT NOT NULL,
+    descripcion TEXT,
     precio NUMERIC(10, 2) NOT NULL CHECK (precio > 0),
     stock INTEGER NOT NULL CHECK (stock >= 0),
     fecha_creacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
