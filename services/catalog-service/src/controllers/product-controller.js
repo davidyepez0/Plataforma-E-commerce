@@ -33,4 +33,15 @@ async function createProduct(req, res) {
     }
 };
 
-export default createProduct;
+async function getAllProducts (req, res) {
+    try {
+        const products = await pool.query('SELECT * FROM products');
+        res.status(201).json({ success: true, message: 'All products', products: products.rows });
+
+    } catch (error) {
+        console.log(error);
+        res.status(500).json({ success: false, message: 'Internal server error' });
+    }
+};
+
+export { createProduct, getAllProducts };
