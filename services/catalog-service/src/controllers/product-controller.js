@@ -1,0 +1,36 @@
+import dotenv from 'dotenv';
+import pool from '../config/db.js';
+
+dotenv.config({ path : '../../../../.env' });
+
+async function createProduct(req, res) {
+    try {
+        const { name, description, price, stock, categoryId  } = req.body;
+        if (!name || typeof price == 'undefined' || typeof stock == 'undefined' || typeof categoryId == 'undefined' || name.trim() === '') {
+            return res.status(400).json({ success: false, message: 'All fields are required'});
+        }
+
+        if (typeof name != 'string' || typeof price != 'number' || typeof stock != 'number' || typeof categoryId != 'number' || typeof description != 'undefined' && typeof description !== 'string' || price <= 0 || stock < 0){
+            return res.status(400).json({ success: false, message: 'Invalid data' });
+        }
+
+        const categoryCheck = await pool.query('SELECT id FROM categories WHERE id = $1 LIMIT 1', [categoryId]);
+
+        if (categoryCheck.rows.length == 0) {
+            return res.status(404).json({ success: false, message: 'Non-existent category' });
+        }
+
+        const newProduct = await pool.query(
+            'INSERT INTO products (nombre, descripcion, precio, stock, category_id) VALUES ($1, $2, $3, $4, $5) RETURNING *',
+            [name, description, price, stock, categoryId]
+        );
+
+        res.status(201).json({ success: true, message: 'Product created successfully', product: newProduct.rows[0] });
+
+    } catch (error) {
+        console.log(error);
+        res.status(500).json({ success: false, message: 'Internal server error' });
+    }
+};
+
+export default createProduct;
