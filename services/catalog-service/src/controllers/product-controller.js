@@ -28,7 +28,7 @@ async function createProduct(req, res) {
         res.status(201).json({ success: true, message: 'Product created successfully', product: newProduct.rows[0] });
 
     } catch (error) {
-        console.log(error);
+        console.error(error);
         res.status(500).json({ success: false, message: 'Internal server error' });
     }
 };
@@ -36,12 +36,29 @@ async function createProduct(req, res) {
 async function getAllProducts (req, res) {
     try {
         const products = await pool.query('SELECT * FROM products');
-        res.status(201).json({ success: true, message: 'All products', products: products.rows });
+        res.status(200).json({ success: true, message: 'All products', products: products.rows });
 
     } catch (error) {
-        console.log(error);
+        console.error(error);
         res.status(500).json({ success: false, message: 'Internal server error' });
     }
 };
 
-export { createProduct, getAllProducts };
+async function getProduct (req, res) {
+    try {
+        const { id } = req.params;
+        const product = await pool.query('SELECT * FROM products WHERE id = $1 LIMIT 1', [id]);
+
+        if (!product.rows[0]) {
+            return res.status(404).json({ success: false, message: "Product not found" });
+        }
+
+        return res.status(200).json({ success: true, message: 'Product found', product: product.rows[0] });
+
+    } catch (error) {
+        console.error(error);
+        return res.status(500).json({ success: false, message: 'Internal server error' });
+    }
+};
+
+export { createProduct, getAllProducts, getProduct };
