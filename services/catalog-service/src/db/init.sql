@@ -8,7 +8,7 @@ CREATE TABLE IF NOT EXISTS products (
     nombre VARCHAR(255) NOT NULL,
     descripcion TEXT,
     precio NUMERIC(10, 2) NOT NULL CHECK (precio > 0),
-    stock INTEGER NOT NULL CHECK (stock >= 0),
+    stock INTEGER NOT NULL CHECK (stock >= 0) DEFAULT 0,
     fecha_creacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     category_id INT NOT NULL,
     CONSTRAINT fk_category_products

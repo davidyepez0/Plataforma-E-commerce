@@ -6,11 +6,11 @@ dotenv.config({ path : '../../../../.env' });
 async function createProduct(req, res) {
     try {
         const { name, description, price, stock, categoryId  } = req.body;
-        if (!name || typeof price == 'undefined' || typeof stock == 'undefined' || typeof categoryId == 'undefined' || name.trim() === '') {
+        if (!name || typeof price == 'undefined' || typeof categoryId == 'undefined' || name.trim() === '') {
             return res.status(400).json({ success: false, message: 'All fields are required'});
         }
 
-        if (typeof name != 'string' || typeof price != 'number' || typeof stock != 'number' || typeof categoryId != 'number' || typeof description != 'undefined' && typeof description !== 'string' || price <= 0 || stock < 0){
+        if (typeof name != 'string' || typeof price != 'number' || typeof stock != 'undefined' && typeof stock != 'number' || typeof categoryId != 'number' || typeof description != 'undefined' && typeof description != 'string' || price <= 0 || stock < 0){
             return res.status(400).json({ success: false, message: 'Invalid data' });
         }
 
@@ -61,4 +61,31 @@ async function getProduct (req, res) {
     }
 };
 
-export { createProduct, getAllProducts, getProduct };
+async function updateProduct (req, res) {
+    try {
+        const { id } = req.params;
+        const { name, description, price, stock, categoryId  } = req.body;
+
+        if (!name || typeof price == 'undefined' || typeof categoryId == 'undefined' || name.trim() === '') {
+            return res.status(400).json({ success: false, message: 'All fields are required'});
+        } 
+
+        if (typeof name != 'string' || typeof price != 'number' || typeof stock != 'undefined' && typeof stock != 'number' || typeof categoryId != 'number' || typeof description != 'undefined' && typeof description != 'string' || price <= 0 || stock < 0){
+            return res.status(400).json({ success: false, message: 'Invalid data' });
+        }
+
+        const updateData = await pool.query('UPDATE products SET nombre = $1, descripcion = $2, precio = $3, stock = $4, category_id = $5 WHERE id = $6 RETURNING *', [name, description, price, stock, categoryId, id]);
+
+        if (!updateData.rows[0]) {
+            return res.status(404).json({ success: false, message: 'Product not found' });
+        }
+
+        return res.status(200).json({ success: true, message: 'Updated information', product: updateData.rows[0] });
+
+    } catch (error) {
+        console.error(error);
+        return res.status(500).json({ success: false, message: 'Internal server error' });
+    }
+};
+
+export { createProduct, getAllProducts, getProduct, updateProduct };
