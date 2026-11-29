@@ -88,4 +88,21 @@ async function updateProduct (req, res) {
     }
 };
 
-export { createProduct, getAllProducts, getProduct, updateProduct };
+async function deleteProduct (req, res) {
+    try {
+        const { id } = req.params;
+        const deleteData = await pool.query('DELETE FROM products WHERE id = $1 RETURNING *', [id]);
+
+        if (!deleteData.rows[0]){
+            return res.status(404).json({ success: false, message: 'Product not found' });
+        }
+
+        return res.status(200).json({ success: true, message: 'Product removed', product: deleteData.rows[0] });
+
+    } catch (error) {
+        console.error(error);
+        return res.status(500).json({ success: false, message: 'Internal server error' });
+    }
+};
+
+export { createProduct, getAllProducts, getProduct, updateProduct, deleteProduct };
