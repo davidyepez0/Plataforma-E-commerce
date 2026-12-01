@@ -35,8 +35,34 @@ async function createProduct(req, res) {
 
 async function getAllProducts (req, res) {
     try {
-        const products = await pool.query('SELECT * FROM products');
-        res.status(200).json({ success: true, message: 'All products', products: products.rows });
+        const { page, limit, category } = req.query;
+
+        const pageNumber = page !== undefined && page !== '' ? Number(page) : 1;
+        const limitNumber = limit !== undefined && limit !== '' ? Number(limit) : 10;
+        const categoryNumber = category !== undefined && category !== '' ? Number(category) : null;
+        
+        if (!Number.isInteger(pageNumber) || pageNumber < 1 || !Number.isInteger(limitNumber) || limitNumber < 1 || limitNumber > 50 || (categoryNumber !== null && (!Number.isInteger(categoryNumber) || categoryNumber < 1))) {
+            return res.status(400).json({ success: false, message: 'Invalid data' });
+        }
+
+        const offset = (pageNumber - 1) * limitNumber;
+        let query = 'SELECT *, COUNT(*) OVER() AS total FROM products';
+        const values = [];
+        
+        if (categoryNumber != null) {
+            values.push(categoryNumber);
+            query += ` WHERE category_id = $${values.length}`;
+            values.push(limitNumber, offset);
+            query += ' ORDER BY id ASC LIMIT $2 OFFSET $3';
+        } 
+        else {
+            query += ' ORDER BY id ASC LIMIT $1 OFFSET $2';
+            values.push(limitNumber, offset);
+        }
+
+        const result = await pool.query(query, values);
+    
+        res.status(200).json({ success: true, message: 'All products', page: pageNumber, products: result.rows });
 
     } catch (error) {
         console.error(error);
