@@ -51,7 +51,7 @@ async function login(req, res) {
             return res.status(401).json({ success: false, message: 'Invalid email or password' });
         }
 
-        const token = jwt.sign({ id: user.rows[0].id }, process.env.JWT_SECRET, { expiresIn: '1h' });
+        const token = jwt.sign({ id: user.rows[0].id, role: user.rows[0].role }, process.env.JWT_SECRET, { expiresIn: '1h' });
         return res.status(200).json({ success: true, message: 'Login successful', token: token });
         
     } catch (error) {
