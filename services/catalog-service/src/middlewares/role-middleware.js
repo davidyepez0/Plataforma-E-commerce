@@ -1,4 +1,4 @@
-async function checkRole (roleName) {
+function checkRole (roleName) {
     return (req, res, next) => {
         const requiredRole = req.role;
 

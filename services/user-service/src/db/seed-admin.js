@@ -28,7 +28,7 @@ async function seedAdmin() {
             console.log('Admin user seeded successfully');
         }
     } catch (error) {
-        throw new Error('Error seeding admin user: ' + error.message);
+        throw new Error('Error seeding admin user: ' + error);
     }
 }
 

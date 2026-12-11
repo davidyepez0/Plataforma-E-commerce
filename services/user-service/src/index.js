@@ -18,7 +18,7 @@ app.use(apiRouter);
 try {
   await seedAdmin();
 } catch (error) {
-  console.error('Error seeding admin user:', error.message);
+  console.error('Error seeding admin user:', error);
   process.exit(1);
 }
 

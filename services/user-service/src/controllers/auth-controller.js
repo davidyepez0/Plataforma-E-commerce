@@ -39,7 +39,7 @@ async function login(req, res) {
             return res.status(400).json({ success: false, message: 'All fields are required'});
         }
 
-        const user = await pool.query('SELECT id, contrasena, email, nombre FROM users WHERE email = $1 LIMIT 1', [email]);
+        const user = await pool.query('SELECT id, contrasena, email, nombre, role FROM users WHERE email = $1 LIMIT 1', [email]);
         
         if (user.rows.length === 0) {
             return res.status(401).json({ success: false, message: 'Invalid email or password' });
