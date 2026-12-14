@@ -1,11 +1,9 @@
-import dotenv from 'dotenv';
 import bcrypt from 'bcrypt';
 import pool from '../config/db.js';
 import jwt from 'jsonwebtoken';
 
-dotenv.config({ path : '../../../../.env' });
-
 async function register(req, res) {
+    // Agregar la firma del JWT tambien al registro para que asi tambien se genere un token al momento de registrarse y no solo al momento de loguearse
     try {
         const { username, email, password } = req.body;
         if (!username || !email || !password || username.trim() === '' || email.trim() === '' || password.trim() === '') {
@@ -39,7 +37,7 @@ async function login(req, res) {
             return res.status(400).json({ success: false, message: 'All fields are required'});
         }
 
-        const user = await pool.query('SELECT id, contrasena, email, nombre FROM users WHERE email = $1 LIMIT 1', [email]);
+        const user = await pool.query('SELECT id, contrasena, email, nombre, role FROM users WHERE email = $1 LIMIT 1', [email]);
         
         if (user.rows.length === 0) {
             return res.status(401).json({ success: false, message: 'Invalid email or password' });
@@ -51,7 +49,7 @@ async function login(req, res) {
             return res.status(401).json({ success: false, message: 'Invalid email or password' });
         }
 
-        const token = jwt.sign({ id: user.rows[0].id }, process.env.JWT_SECRET, { expiresIn: '1h' });
+        const token = jwt.sign({ id: user.rows[0].id, role: user.rows[0].role }, process.env.JWT_SECRET, { expiresIn: '1h' });
         return res.status(200).json({ success: true, message: 'Login successful', token: token });
         
     } catch (error) {

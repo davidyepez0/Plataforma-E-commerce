@@ -1,7 +1,4 @@
-import dotenv from 'dotenv';
 import jwt from 'jsonwebtoken';
-
-dotenv.config({ path : '../../../../.env' });
 
 async function authMiddleware(req, res, next) {
     // Toma del header la parte que dice "Authorization" y si esta parte no existe el valor sera ""

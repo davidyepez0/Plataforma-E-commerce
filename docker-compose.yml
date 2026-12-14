@@ -1,5 +1,6 @@
 volumes:
-  postgres-data:
+  user-service-data:
+  catalog-service-data:
 
 services:
   traefik:
@@ -23,15 +24,20 @@ services:
     networks:
       - backend
   
-  db:
+  user-service-db:
     image: postgres:18.6
-    container_name: db
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${USER_POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    container_name: user-service-db
     environment:
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_DB: ${USER_POSTGRES_DB}
     volumes:
-      - postgres-data:/var/lib/postgresql
+      - user-service-data:/var/lib/postgresql
       - ./services/user-service/src/db:/docker-entrypoint-initdb.d
     # ports:
     #   - "5432:5432"
@@ -39,25 +45,76 @@ services:
       - backend
   # La base de datos no tiene seccion ports, por lo que nadie desde afuera puede acceder a ella, solo los servicios en la misma red.
 
+  catalog-service-db:
+    image: postgres:18.6
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${CATALOG_POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    container_name: catalog-service-db
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${CATALOG_POSTGRES_DB}
+    volumes:
+      - catalog-service-data:/var/lib/postgresql
+      - ./services/catalog-service/src/db:/docker-entrypoint-initdb.d
+    # Esto es lo que se debe de comentar para produccion, solo se usa para pruebas locales
+    # ports:
+    #   - "5432:5432"
+    networks:
+      - backend
+
   user-service:
     build: ./services/user-service
+    depends_on:
+      user-service-db:
+        condition: service_healthy
     container_name: user-service
     environment:
       - USER_SERVICE_PORT=${USER_SERVICE_PORT}
-      - DATABASE_URL=${DATABASE_URL}
+      - USER_DATABASE_URL=${USER_DATABASE_URL}
       - JWT_SECRET=${JWT_SECRET}
+      - ADMIN_EMAIL=${ADMIN_EMAIL}
+      - ADMIN_PASSWORD=${ADMIN_PASSWORD}
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.user-service.rule=Host(`localhost`) && PathPrefix(`/api/users`)"
       - "traefik.http.services.user-service.loadbalancer.server.port=${USER_SERVICE_PORT}"
-      - "traefik.http.middlewares.user-service-stripprefix.stripprefix.prefixes=/api/users"
       # Se crea un middleware para recortar el prefijo /api/users de las rutas, por lo tanto el microservicio en Node solo recibe /.
-      - "traefik.http.routers.user-service.middlewares=user-service-stripprefix@docker"
+      - "traefik.http.middlewares.user-service-stripprefix.stripprefix.prefixes=/api/users"
       # Activa el middleware creado en la ruta del microservicio.
+      - "traefik.http.routers.user-service.middlewares=user-service-stripprefix@docker"
       - "traefik.http.routers.user-service.entrypoints=web"
+      # Para probar en local si funcionan algunos endpoints del microservicio, se expone el puerto 3000, pero en producción no es necesario.
     # ports:
     #   - "3000:3000"
+    networks:
+      - backend
+
+  catalog-service:
+    build: ./services/catalog-service
+    depends_on:
+      catalog-service-db:
+        condition: service_healthy
+    container_name: catalog-service
+    environment:
+      - CATALOG_SERVICE_PORT=${CATALOG_SERVICE_PORT}
+      - CATALOG_DATABASE_URL=${CATALOG_DATABASE_URL}
+      - JWT_SECRET=${JWT_SECRET}
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.catalog-service.rule=Host(`localhost`) && PathPrefix(`/api/catalog`)"
+      - "traefik.http.services.catalog-service.loadbalancer.server.port=${CATALOG_SERVICE_PORT}"
+      # Se crea un middleware para recortar el prefijo /api/catalog de las rutas, por lo tanto el microservicio en Node solo recibe /.
+      - "traefik.http.middlewares.catalog-service-stripprefix.stripprefix.prefixes=/api/catalog"
+      # Activa el middleware creado en la ruta del microservicio.
+      - "traefik.http.routers.catalog-service.middlewares=catalog-service-stripprefix@docker"
+      - "traefik.http.routers.catalog-service.entrypoints=web"
       # Para probar en local si funcionan algunos endpoints del microservicio, se expone el puerto 3000, pero en producción no es necesario.
+    # ports:
+    #   - "3001:3000"
     networks:
       - backend
 
