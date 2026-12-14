@@ -1,11 +1,9 @@
-import dotenv from 'dotenv';
 import bcrypt from 'bcrypt';
 import pool from '../config/db.js';
 import jwt from 'jsonwebtoken';
 
-dotenv.config({ path : '../../../../.env' });
-
 async function register(req, res) {
+    // Agregar la firma del JWT tambien al registro para que asi tambien se genere un token al momento de registrarse y no solo al momento de loguearse
     try {
         const { username, email, password } = req.body;
         if (!username || !email || !password || username.trim() === '' || email.trim() === '' || password.trim() === '') {

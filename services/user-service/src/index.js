@@ -1,9 +1,6 @@
-import dotenv from 'dotenv';
 import express from 'express';
 import apiRouter from './routes/auth-routes.js';
 import seedAdmin from './db/seed-admin.js';
-
-dotenv.config({ path : '../../../.env' });
 
 const app = express();
 app.use(express.json());

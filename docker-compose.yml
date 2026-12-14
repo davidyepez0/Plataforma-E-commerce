@@ -61,8 +61,8 @@ services:
       - catalog-service-data:/var/lib/postgresql
       - ./services/catalog-service/src/db:/docker-entrypoint-initdb.d
     # Esto es lo que se debe de comentar para produccion, solo se usa para pruebas locales
-    ports:
-      - "5432:5432"
+    # ports:
+    #   - "5432:5432"
     networks:
       - backend
 
@@ -88,8 +88,8 @@ services:
       - "traefik.http.routers.user-service.middlewares=user-service-stripprefix@docker"
       - "traefik.http.routers.user-service.entrypoints=web"
       # Para probar en local si funcionan algunos endpoints del microservicio, se expone el puerto 3000, pero en producción no es necesario.
-    ports:
-      - "3001:3000"
+    # ports:
+    #   - "3000:3000"
     networks:
       - backend
 
@@ -100,21 +100,21 @@ services:
         condition: service_healthy
     container_name: catalog-service
     environment:
-      - USER_SERVICE_PORT=${USER_SERVICE_PORT}
+      - CATALOG_SERVICE_PORT=${CATALOG_SERVICE_PORT}
       - CATALOG_DATABASE_URL=${CATALOG_DATABASE_URL}
       - JWT_SECRET=${JWT_SECRET}
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.catalog-service.rule=Host(`localhost`) && PathPrefix(`/api/catalog`)"
-      - "traefik.http.services.catalog-service.loadbalancer.server.port=${USER_SERVICE_PORT}"
+      - "traefik.http.services.catalog-service.loadbalancer.server.port=${CATALOG_SERVICE_PORT}"
       # Se crea un middleware para recortar el prefijo /api/catalog de las rutas, por lo tanto el microservicio en Node solo recibe /.
       - "traefik.http.middlewares.catalog-service-stripprefix.stripprefix.prefixes=/api/catalog"
       # Activa el middleware creado en la ruta del microservicio.
       - "traefik.http.routers.catalog-service.middlewares=catalog-service-stripprefix@docker"
       - "traefik.http.routers.catalog-service.entrypoints=web"
       # Para probar en local si funcionan algunos endpoints del microservicio, se expone el puerto 3000, pero en producción no es necesario.
-    ports:
-      - "3000:3000"
+    # ports:
+    #   - "3001:3000"
     networks:
       - backend
 

@@ -1,8 +1,5 @@
-import dotenv from 'dotenv';
 import bcrypt from 'bcrypt';
 import pool from '../config/db.js';
-
-dotenv.config({ path : '../../../../.env' });
 
 async function seedAdmin() {
     try {
