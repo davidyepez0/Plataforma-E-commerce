@@ -76,6 +76,7 @@ async function getMe (req, res) {
 
 async function putMe (req, res) {
     try {
+        // Agregar despues que se pueda actualizar el email y la contraseña, pero por ahora solo se puede actualizar el nombre de usuario
         const idUser = req.id;
         const { username } = req.body;
 

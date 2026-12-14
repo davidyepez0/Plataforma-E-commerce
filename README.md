@@ -13,6 +13,30 @@ flowchart LR
     D --> F[("catalog-service-db (:5432)")]
 
 ```
+## Requisitos e instalacion
+- Antes de usar el código debe tener instaladas las siguientes herramientas: Docker, Docker Compose, herramienta de pruebas de API y Git.
+- Copiar .env.example a un archivo nuevo llamado .env y reemplazar las variables de entorno que usara.
+- Debe usar el siguiente comando para construir y levantar los contenedores: `docker compose up -d --build`.
+- El usuario administrador llamado "Admin" en la base de datos se crea automaticamente al iniciar el archivo docker-compose y sus credenciales se configuran desde el archivo .env.
+## Endpoints disponibles
+
+| Método | Ruta | Autenticación / Rol requerido | Descripción |
+| :--- | :--- | :--- | :--- |
+| POST | `/api/users/register` | Pública | Registro de usuarios |
+| POST | `/api/users/login` | Pública | Inicio de sesión de usuarios |
+| GET | `/api/users/me` | JWT | Retorna el perfil del usuario |
+| PUT | `/api/users/me` | JWT | Actualiza nombre del usuario |
+| GET | `/api/catalog/products` | Pública | Lista productos (con paginación y filtro por categoría) |
+| GET | `/api/catalog/products/:id` | Pública | Detalle de un producto |
+| POST | `/api/catalog/products` | JWT + Admin | Crea producto |
+| PUT | `/api/catalog/products/:id` | JWT + Admin | Edita producto |
+| DELETE | `/api/catalog/products/:id` | JWT + Admin | Elimina producto |
+| PATCH | `/api/catalog/products/:id/stock` | JWT + Admin | Ajusta inventario |
+| GET | `/api/catalog/categories` | Pública | Lista categorías |
+| POST | `/api/catalog/categories` | JWT + Admin | Crea categoría |
+
+Nota: en el endpoint que lista los productos con paginación y filtro, los parámetros son: `page, limit y category`, por defecto `page` es 1, `limit` es 10 y `category` es null.
+
 ## Stack tecnológico
 - Node.js (Express)
 - Docker y Docker Compose
