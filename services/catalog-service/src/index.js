@@ -4,7 +4,7 @@ import categoriesRoutes from './routes/categories-routes.js';
 
 const app = express();
 app.use(express.json());
-const port = process.env.CATALOG_SERVICE_PORT || 3000;
+const port = process.env.CATALOG_SERVICE_PORT || 3001;
 
 app.use(productsRoutes);
 app.use(categoriesRoutes);
