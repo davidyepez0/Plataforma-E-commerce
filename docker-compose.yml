@@ -16,6 +16,7 @@ services:
       - "--log.format=json"
       - "--accesslog=true"
       - "--accesslog.format=json"
+    # Puerto 80 para el tráfico HTTP y puerto 8080 para el dashboard de Traefik.
     ports:
       - "80:80"
       - "8080:8080"
